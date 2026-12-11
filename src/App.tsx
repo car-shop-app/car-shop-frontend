@@ -13,11 +13,18 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { useAuth } from "./auth/useAuth";
 import Carlist from "./components/Carlist";
 import Login from "./components/Login";
+import { useIdleLogout } from "./auth/useIdleLogout";
+import SessionTimeoutDialog from "./auth/SessionTimeoutDialog";
 
 const queryClient = new QueryClient();
 
 function AppContent() {
 	const { user, status, logout, hasAuthority } = useAuth();
+
+	const { secondsLeft, stayActive } = useIdleLogout({
+		enabled: status === "authenticated",
+		onTimeout: logout,
+	});
 
 	return (
 		<>
@@ -48,6 +55,13 @@ function AppContent() {
 				<Carlist canModify={hasAuthority("ROLE_ADMIN")} />
 			)}
 			{status === "unauthenticated" && <Login />}
+
+			<SessionTimeoutDialog
+				open={secondsLeft !== null}
+				secondsLeft={secondsLeft ?? 0}
+				onStay={stayActive}
+				onLogout={() => logout()}
+			/>
 		</>
 	);
 }
