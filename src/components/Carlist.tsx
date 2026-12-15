@@ -48,6 +48,7 @@ function Carlist({ canModify = false }: CarlistProps) {
 				disableColumnMenu: true,
 				renderCell: (params: GridCellParams) => (
 					<IconButton
+						aria-label="delete"
 						onClick={() => {
 							if (window.confirm("Are you sure you want to delete this car?")) {
 								mutate(params.row._links.car.href);
