@@ -33,6 +33,7 @@ Each repository maintains independent Git history, branches, pull requests, and 
 - Authentication session restoration.
 - Idle session timeout.
 - Session timeout dialog.
+- Role-based user interface: the edit and delete actions are shown to administrators only.
 - Centralized API integration.
 - Server-state management using TanStack Query.
 - Automated component and authentication-related testing.
@@ -141,9 +142,10 @@ car-shop-frontend/
 │   │   ├── carapi.ts
 │   │   └── client.ts
 │   ├── assets/
-│   ├── auth/
+│   │   ├── auth/
 │   │   ├── AuthProvider.tsx
 │   │   ├── SessionTimeoutDialog.tsx
+│   │   ├── SessionTimeoutDialog.test.tsx
 │   │   ├── authContext.ts
 │   │   ├── tokenStore.ts
 │   │   ├── useAuth.ts
@@ -153,6 +155,7 @@ car-shop-frontend/
 │   │   ├── AddCar.tsx
 │   │   ├── CarDialogContent.tsx
 │   │   ├── Carlist.tsx
+│   │   ├── Carlist.auth.test.tsx
 │   │   ├── EditCar.tsx
 │   │   └── Login.tsx
 │   ├── config/
@@ -291,12 +294,12 @@ The baseline authentication architecture includes:
 
 - Login and logout functionality.
 - Authentication state managed through React Context.
-- Access token management in memory.
-- Axios authentication integration.
-- Refresh token handling.
-- Session restoration after browser reload.
-- Idle session timeout.
-- Session timeout notification.
+- The access token is kept in memory only. It is never stored in `localStorage` or `sessionStorage`.
+- The refresh token is an httpOnly cookie managed by the browser. Frontend code cannot read it.
+- Axios integration: the access token is sent with API requests. After a 401 the client refreshes the session once and retries the request.
+- Session restoration after a browser reload through the backend refresh endpoint.
+- Idle session timeout: a warning dialog after 14 minutes without activity and automatic logout at 15 minutes. Activity is shared between browser tabs, and a keep-alive refresh runs while the user is active.
+- Role-based interface: the edit and delete actions are shown only to users with `ROLE_ADMIN`. The backend enforces the same rule.
 
 Relevant authentication files:
 
@@ -364,6 +367,8 @@ Existing baseline test files include:
 ```text
 src/App.test.tsx
 src/Carlist.test.tsx
+src/components/Carlist.auth.test.tsx
+src/auth/SessionTimeoutDialog.test.tsx
 src/auth/useIdleLogout.test.tsx
 ```
 
@@ -376,7 +381,7 @@ vite.config.ts
 
 New functionality should include relevant automated tests.
 
-Tests requiring a running backend must use an appropriate development or test environment.
+The current automated tests mock the API client and do not need a running backend or a login.
 
 Do not execute destructive tests against production or important development data.
 
@@ -536,7 +541,7 @@ Potential improvements include:
 - Expanded vehicle management functionality.
 - Search and filtering improvements.
 - Additional pages and navigation.
-- Role-based user interface behavior.
+- Protected routes with a router, once the application has more than one page.
 - Dashboard and reporting features.
 - Improved accessibility and responsiveness.
 - Expanded automated testing.
