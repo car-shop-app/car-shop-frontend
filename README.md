@@ -385,6 +385,20 @@ The current automated tests mock the API client and do not need a running backen
 
 Do not execute destructive tests against production or important development data.
 
+## Continuous Integration
+
+![CI](https://github.com/car-shop-app/car-shop-frontend/actions/workflows/ci.yml/badge.svg)
+
+Every pull request and every push to `main` runs the **CI** workflow (`.github/workflows/ci.yml`) on GitHub Actions:
+
+1. Install dependencies with `npm ci`.
+2. Lint with `npm run lint`.
+3. Type check with `npx tsc --noEmit`.
+4. Run the tests with `npm run test -- --run`.
+5. Build with `npm run build`.
+
+Run the same checks locally before opening a pull request. The Node version is defined in `.nvmrc`.
+
 ## Code Quality
 
 Run linting when configured:
